@@ -1,0 +1,41 @@
+# ===========================
+# cloudbuild.yaml
+# ===========================
+
+steps:
+  # Step 1: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/multimodal-remote-sensing:latest', '.']
+
+  # Step 2: Push image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/multimodal-remote-sensing:latest']
+
+  # Step 3: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run', 'deploy', 'multimodal-remote-sensing-api',
+        '--image', 'gcr.io/$PROJECT_ID/multimodal-remote-sensing:latest',
+        '--region', 'us-central1',
+        '--platform', 'managed',
+        '--allow-unauthenticated'
+      ]
+
+  # Step 4: Trigger Cloud Composer DAG (optional)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        echo "Triggering Cloud Composer DAG..."
+        gcloud composer environments run multimodal-env \
+          --location=us-central1 \
+          dags trigger multimodal_pipeline_dag
+
+images:
+  - 'gcr.io/$PROJECT_ID/multimodal-remote-sensing:latest'
+
+timeout: 1200s
+

@@ -1,0 +1,6 @@
+data:
+raw_dir: "data/raw"
+processed_dir: "data/processed"
+metadata_dir: "data/metadata"
+sample_size: 1000
+bands: ["B2","B3","B4","B8"] # Sentinel-2 common bands example

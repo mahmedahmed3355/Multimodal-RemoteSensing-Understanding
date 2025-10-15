@@ -1,0 +1,6 @@
+model:
+vision_encoder: "openai/clip-vit-base-patch32"
+text_decoder: "Salesforce/blip2-flan-t5-xl" # example, change as needed
+fusion_method: "concat"
+embedding_dim: 768
+device: "cuda"

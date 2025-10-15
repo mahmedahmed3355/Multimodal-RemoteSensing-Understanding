@@ -1,0 +1,12 @@
+pipeline:
+preprocess:
+batch_size: 32
+training:
+epochs: 3
+batch_size: 16
+lr: 2e-5
+eval:
+batch_size: 32
+paths:
+model_out: "artifacts/models"
+logs: "artifacts/logs"
